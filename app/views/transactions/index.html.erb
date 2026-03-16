@@ -1,42 +1,65 @@
-<h1>KelloggCoin Ledger</h1>
+<div class="container mt-4">
+  <h1 class="mb-4">KelloggCoin Ledger</h1>
 
 <!-- Step 1: List all transactions, starting with the ICO -->
-<h2>Transactions</h2>
+ <h2 class="mb-3">Transactions</h2>
 
-<ol>
-  <% Transaction.all.each do |transaction| %>
-    <% from_user = User.find_by({ "id" => transaction["from_user_id"] }) %>
-    <% to_user = User.find_by({ "id" => transaction["to_user_id"] }) %>
+  <div class="table-responsive mb-5">
+    <table class="table table-striped table-bordered">
+      <thead class="table-dark">
+        <tr>
+          <th>Amount</th>
+          <th>From</th>
+          <th>To</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% Transaction.all.each do |transaction| %>
+          <% from_user = User.find_by({ "id" => transaction["from_user_id"] }) %>
+          <% to_user = User.find_by({ "id" => transaction["to_user_id"] }) %>
 
-    <li>
-      <% if from_user %>
-        <%= transaction["amount"] %> KC from <%= from_user["name"] %> to <%= to_user["name"] %>
-      <% else %>
-        Initial coin offering: <%= transaction["amount"] %> to <%= to_user["name"] %>
-      <% end %>
-    </li>
-  <% end %>
-</ol>
-
-
-
+          <tr>
+            <td><%= transaction["amount"] %> KC</td>
+            <td>
+              <% if from_user %>
+                <%= from_user["name"] %>
+              <% else %>
+                <span class="text-muted">ICO</span>
+              <% end %>
+            </td>
+            <td><%= to_user["name"] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 
 <!-- Step 2: Calculate and display the balances -->
-<h2>Balances</h2>
+ <h2 class="mb-3">Balances</h2>
 
-<ul>
-  <% User.all.each do |user| %>
-    <% coins_in = Transaction.where({ "to_user_id" => user["id"] }).sum("amount") %>
-    <% coins_out = Transaction.where({ "from_user_id" => user["id"] }).sum("amount") %>
-    <% balance = coins_in - coins_out %>
+  <div class="table-responsive">
+    <table class="table table-striped table-bordered w-auto">
+      <thead class="table-dark">
+        <tr>
+          <th>User</th>
+          <th>Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% User.all.each do |user| %>
+          <% coins_in = Transaction.where({ "to_user_id" => user["id"] }).sum("amount") %>
+          <% coins_out = Transaction.where({ "from_user_id" => user["id"] }).sum("amount") %>
+          <% balance = coins_in - coins_out %>
 
-    <li>
-      <%= user["name"] %>: <%= balance %> KC
-    </li>
-  <% end %>
-</ul>
-
-
+          <tr>
+            <td><%= user["name"] %></td>
+            <td><%= balance %> KC</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
 
 <!-- 
 Expected balances:
